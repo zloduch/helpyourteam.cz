@@ -73,8 +73,9 @@ function tipnijinak_prepare_competition_data($competition_id = null) {
     // Points and access
     $body = get_field('pocet_bodu');
     $body_text = $body ? $body . ' bodů' : '30 bodů';
-    $has_access = true; // TODO: Implement access check function later
-    $product_id = get_field('woocommerce_produkt', $competition_id);
+    $product_ids = tipnijinak_get_competition_product_ids($competition_id);
+    $product_id = !empty($product_ids) ? $product_ids[0] : 0; // zpětná kompatibilita pro betting-tab/results-tab
+    $has_access = tipnijinak_user_has_access_to_competition($competition_id);
     
     // Main competition sums points across all rounds, team competition is per round
     $is_main_competition = get_field('je_hlavni', $competition_id);
@@ -108,6 +109,7 @@ function tipnijinak_prepare_competition_data($competition_id = null) {
         'body_text' => $body_text,
         'has_access' => $has_access,
         'product_id' => $product_id,
+        'product_ids' => $product_ids,
         'user_points' => $user_points,
         'user_tips_count' => $user_tips_count,
         'user_ranking' => $user_ranking,
@@ -592,46 +594,75 @@ function tipnijinak_user_has_access_to_competition($competition_id, $user_id = 0
     if (!$competition_id) {
         return false;
     }
-    
-    // Získáme ID produktu WooCommerce spojený s touto soutěží
-    $product_id = get_field('woocommerce_produkt', $competition_id);
-    
-    // Pokud soutěž nemá propojený produkt, má k ní každý přístup
-    if (!$product_id) {
+
+    // Získáme propojené produkty (může být pole IDs po přepnutí ACF na multiple,
+    // ale pro jistotu normalizujeme i případnou legacy scalar hodnotu)
+    $product_ids = tipnijinak_get_competition_product_ids($competition_id);
+
+    // Pokud soutěž nemá propojený žádný produkt, má k ní každý přístup
+    if (empty($product_ids)) {
         return true;
     }
-    
+
     // Pokud není uživatel přihlášen, nemá přístup
     if (!is_user_logged_in() && $user_id === 0) {
         return false;
     }
-    
+
     // Pokud není zadáno ID uživatele, použijeme aktuálního přihlášeného uživatele
     if ($user_id === 0) {
         $user_id = get_current_user_id();
     }
-    
+
     // Pokud WooCommerce není aktivní, nemůžeme ověřit nákup
     if (!class_exists('WooCommerce')) {
         return false;
     }
-    
-    // Kontrola, zda uživatel zakoupil produkt
+
+    // Stačí, aby uživatel měl zakoupený alespoň jeden z propojených produktů
     $customer_orders = wc_get_orders(array(
         'customer_id' => $user_id,
         'status' => array('wc-completed', 'wc-processing'),
         'limit' => -1,
     ));
-    
+
     foreach ($customer_orders as $order) {
         foreach ($order->get_items() as $item) {
-            if ($item->get_product_id() == $product_id) {
+            if (in_array((int) $item->get_product_id(), $product_ids, true)) {
                 return true;
             }
         }
     }
-    
+
     return false;
+}
+
+/**
+ * Vrátí normalizované pole produktových ID propojených se soutěží
+ *
+ * @param int $competition_id ID soutěže
+ * @return int[] Pole product IDs (může být prázdné)
+ */
+function tipnijinak_get_competition_product_ids($competition_id) {
+    $raw = get_field('woocommerce_produkt', $competition_id);
+    if (empty($raw)) {
+        return array();
+    }
+
+    $raw = is_array($raw) ? $raw : array($raw);
+    $ids = array();
+    foreach ($raw as $item) {
+        if (is_object($item) && isset($item->ID)) {
+            $id = (int) $item->ID;
+        } else {
+            $id = (int) $item;
+        }
+        if ($id > 0) {
+            $ids[] = $id;
+        }
+    }
+
+    return array_values(array_unique($ids));
 }
 
 /**

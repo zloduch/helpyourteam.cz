@@ -10,35 +10,43 @@ if (!defined('ABSPATH')) {
 }
 
 $competition_id = $args['competition_id'] ?? get_the_ID();
-$product_id = $args['product_id'] ?? null;
+$product_ids = $args['product_ids'] ?? array();
 $has_access = $args['has_access'] ?? true;
 $active_tab = $args['active_tab'] ?? '';
+$is_locked = !empty($product_ids) && !$has_access;
 ?>
 
 <!-- TAB 1: Competitions/Ceny -->
 <div class="competitions <?php echo $active_tab === 'competitions' ? 'active' : ''; ?>">
-    <?php if ($product_id && !$has_access) : ?>
+    <?php if ($is_locked) : ?>
     <div class="competition-locked">
         <div class="lock-message">
             <h2><?php esc_html_e('Tato soutěž je dostupná pouze po zakoupení', 'tipnijinak'); ?></h2>
-            <p><?php esc_html_e('Pro přístup k tipování v této soutěži musíte zakoupit přístup.', 'tipnijinak'); ?></p>
-            
+            <p><?php
+                echo count($product_ids) > 1
+                    ? esc_html__('Pro přístup k tipování v této soutěži musíte zakoupit alespoň jeden z následujících produktů.', 'tipnijinak')
+                    : esc_html__('Pro přístup k tipování v této soutěži musíte zakoupit přístup.', 'tipnijinak');
+            ?></p>
+
             <?php if (is_user_logged_in()) : ?>
-                <?php 
-                // Získání informací o produktu
-                $product = wc_get_product($product_id);
-                if ($product) :
+                <div class="product-purchase-list">
+                <?php foreach ($product_ids as $pid) :
+                    $product = wc_get_product($pid);
+                    if (!$product) {
+                        continue;
+                    }
                 ?>
                     <div class="product-purchase-info">
                         <h3><?php echo esc_html($product->get_name()); ?></h3>
                         <p class="product-price"><?php echo wp_kses_post($product->get_price_html()); ?></p>
                         <p class="product-description"><?php echo wp_kses_post($product->get_short_description()); ?></p>
                         <div class="product-actions">
-                            <a href="<?php echo esc_url(get_permalink($product_id)); ?>" class="btn btn-secondary"><?php esc_html_e('Zobrazit detail', 'tipnijinak'); ?></a>
-                            <a href="<?php echo esc_url(add_query_arg('add-to-cart', $product_id, wc_get_cart_url())); ?>" class="btn btn-primary"><?php esc_html_e('Zakoupit přístup', 'tipnijinak'); ?></a>
+                            <a href="<?php echo esc_url(get_permalink($pid)); ?>" class="btn btn-secondary"><?php esc_html_e('Zobrazit detail', 'tipnijinak'); ?></a>
+                            <a href="<?php echo esc_url(add_query_arg('add-to-cart', $pid, wc_get_cart_url())); ?>" class="btn btn-primary"><?php esc_html_e('Zakoupit přístup', 'tipnijinak'); ?></a>
                         </div>
                     </div>
-                <?php endif; ?>
+                <?php endforeach; ?>
+                </div>
             <?php else : ?>
                 <p><?php esc_html_e('Pro zakoupení přístupu se musíte nejprve přihlásit nebo registrovat.', 'tipnijinak'); ?></p>
                 <div class="auth-actions">
