@@ -13,10 +13,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Enqueue shop scripts and styles.
  */
 function tipnijinak_shop_scripts() {
-    if (is_page('obchod')) {
+    $is_shop_context = is_page('obchod')
+        || (function_exists('is_shop') && is_shop())
+        || (function_exists('is_product_category') && is_product_category())
+        || (function_exists('is_product_tag') && is_product_tag());
+
+    if ($is_shop_context) {
         // Enqueue shop specific stylesheet
         wp_enqueue_style('tipnijinak-shop-style', get_template_directory_uri() . '/assets/css/shop.css', array(), TIPNIJINAK_VERSION);
-        
+
         // Enqueue shop specific script
         wp_enqueue_script('tipnijinak-shop-js', get_template_directory_uri() . '/assets/js/shop.js', array('jquery'), TIPNIJINAK_VERSION, true);
         
