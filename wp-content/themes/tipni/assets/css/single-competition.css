@@ -1144,87 +1144,6 @@
     opacity: 0.85;
 }
 
-/* CTA box místo recap sloupce */
-.view-only-cta {
-    padding: 30px 24px;
-    background: #16151e;
-    border: 1px solid #2a2937;
-    border-radius: 8px;
-    text-align: center;
-    color: #fff;
-}
-
-.view-only-cta h3 {
-    margin: 0 0 12px;
-    color: #fff;
-}
-
-.view-only-cta p {
-    margin: 0 0 20px;
-    color: #b8b8c8;
-    line-height: 1.4;
-}
-
-/* Veřejný seznam výsledků (Výsledky tab view-only) */
-.results-public-list {
-    margin-top: 20px;
-}
-
-.results-public-list h3 {
-    margin: 0 0 16px;
-}
-
-.results-public-list .match {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 14px 16px;
-    background: #16151e;
-    border-radius: 8px;
-    margin-bottom: 10px;
-}
-
-.results-public-list .match-time {
-    display: flex;
-    flex-direction: column;
-    min-width: 64px;
-    font-size: 13px;
-    color: #b8b8c8;
-}
-
-.results-public-list .match-info {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    justify-content: center;
-}
-
-.results-public-list .match-info .team {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.results-public-list .match-info .team .logo-holder img {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-}
-
-.results-public-list .match-info .match-score {
-    font-weight: 700;
-    min-width: 60px;
-    text-align: center;
-}
-
-.results-public-list .match-round-label {
-    font-size: 12px;
-    color: #888;
-    min-width: 70px;
-    text-align: right;
-}
-
 @media (max-width: 600px) {
     .access-banner__content {
         flex-direction: column;
@@ -1232,12 +1151,5 @@
     }
     .access-banner__cta {
         text-align: center;
-    }
-    .results-public-list .match {
-        flex-wrap: wrap;
-    }
-    .results-public-list .match-round-label {
-        width: 100%;
-        text-align: left;
     }
 }

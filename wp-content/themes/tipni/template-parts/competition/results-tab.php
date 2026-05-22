@@ -31,59 +31,80 @@ $shop_url = $args['shop_url'] ?? home_url('/obchod/');
         )); ?>
 
         <?php
-        // Seskládat ukončené zápasy ze všech kol, seřadit sestupně podle data
-        $finished_matches = array();
+        // Seskupit ukončené zápasy podle kol, kola seřadit sestupně podle ID
+        $public_rounds = array();
         foreach ($rounds as $round) {
             if (empty($round['matches'])) {
                 continue;
             }
+            $finished_in_round = array();
             foreach ($round['matches'] as $match) {
                 if (($match['status'] ?? '') !== 'ukonceny') {
                     continue;
                 }
-                $match['_round_label'] = $round['cislo_kola'] . '. kolo';
-                $parts = explode('.', $match['date']);
-                $sort_key = isset($parts[2], $parts[1], $parts[0])
-                    ? strtotime($parts[2] . '-' . $parts[1] . '-' . $parts[0] . ' ' . $match['time'])
-                    : 0;
-                $match['_sort_key'] = $sort_key;
-                $finished_matches[] = $match;
+                $finished_in_round[] = $match;
             }
+            if (empty($finished_in_round)) {
+                continue;
+            }
+            usort($finished_in_round, function ($a, $b) {
+                $parts_a = explode('.', $a['date']);
+                $parts_b = explode('.', $b['date']);
+                $ta = isset($parts_a[2], $parts_a[1], $parts_a[0]) ? strtotime($parts_a[2] . '-' . $parts_a[1] . '-' . $parts_a[0] . ' ' . $a['time']) : 0;
+                $tb = isset($parts_b[2], $parts_b[1], $parts_b[0]) ? strtotime($parts_b[2] . '-' . $parts_b[1] . '-' . $parts_b[0] . ' ' . $b['time']) : 0;
+                return $ta - $tb;
+            });
+            $public_rounds[] = array(
+                'round_info' => $round,
+                'matches' => $finished_in_round,
+            );
         }
-        usort($finished_matches, function ($a, $b) {
-            return $b['_sort_key'] - $a['_sort_key'];
+        usort($public_rounds, function ($a, $b) {
+            return $b['round_info']['id'] - $a['round_info']['id'];
         });
         ?>
 
-        <?php if (!empty($finished_matches)) : ?>
-        <div class="results-public-list">
-            <h3><?php esc_html_e('Výsledky ukončených zápasů', 'tipnijinak'); ?></h3>
-            <?php foreach ($finished_matches as $match) : ?>
-            <div class="match">
-                <div class="match-time">
-                    <span class="match-time__hours"><?php echo esc_html($match['time']); ?></span>
-                    <span class="match-time__date"><?php echo esc_html($match['date']); ?></span>
-                </div>
-                <div class="match-info">
-                    <div class="home team">
-                        <div class="team-name" title="<?php echo esc_attr($match['teams']['home']['name']); ?>"><?php echo esc_html($match['teams']['home']['abbreviation']); ?></div>
-                        <div class="logo-holder">
-                            <?php if (!empty($match['teams']['home']['logo'])) : ?>
-                                <img src="<?php echo esc_url($match['teams']['home']['logo']); ?>" alt="<?php echo esc_attr($match['teams']['home']['name']); ?>">
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                    <div class="match-score"><?php echo esc_html($match['score']); ?></div>
-                    <div class="away team">
-                        <div class="team-name" title="<?php echo esc_attr($match['teams']['away']['name']); ?>"><?php echo esc_html($match['teams']['away']['abbreviation']); ?></div>
-                        <div class="logo-holder">
-                            <?php if (!empty($match['teams']['away']['logo'])) : ?>
-                                <img src="<?php echo esc_url($match['teams']['away']['logo']); ?>" alt="<?php echo esc_attr($match['teams']['away']['name']); ?>">
-                            <?php endif; ?>
-                        </div>
+        <?php if (!empty($public_rounds)) : ?>
+        <div class="rounds-results">
+            <?php foreach ($public_rounds as $round_data) : ?>
+            <div class="round-result">
+                <div class="round-header">
+                    <h4><?php echo esc_html($round_data['round_info']['cislo_kola'] . '. kolo'); ?></h4>
+                    <div class="round-meta">
+                        <span class="round-date"><?php echo esc_html($round_data['round_info']['datum_od_format'] . ' - ' . $round_data['round_info']['datum_do_format']); ?></span>
+                        <span class="round-status"><?php echo esc_html($round_data['round_info']['stav_kola_text']); ?></span>
                     </div>
                 </div>
-                <div class="match-round-label"><?php echo esc_html($match['_round_label']); ?></div>
+
+                <div class="matches">
+                    <?php foreach ($round_data['matches'] as $match) : ?>
+                    <div class="match">
+                        <div class="match-time">
+                            <span class="match-time__hours"><?php echo esc_html($match['time']); ?></span>
+                            <span class="match-time__date"><?php echo esc_html($match['date']); ?></span>
+                        </div>
+                        <div class="match-info">
+                            <div class="home team">
+                                <div class="team-name" title="<?php echo esc_attr($match['teams']['home']['name']); ?>"><?php echo esc_html($match['teams']['home']['abbreviation']); ?></div>
+                                <div class="logo-holder">
+                                    <?php if (!empty($match['teams']['home']['logo'])) : ?>
+                                        <img src="<?php echo esc_url($match['teams']['home']['logo']); ?>" alt="<?php echo esc_attr($match['teams']['home']['name']); ?>">
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <div class="match-score"><?php echo esc_html($match['score']); ?></div>
+                            <div class="away team">
+                                <div class="team-name" title="<?php echo esc_attr($match['teams']['away']['name']); ?>"><?php echo esc_html($match['teams']['away']['abbreviation']); ?></div>
+                                <div class="logo-holder">
+                                    <?php if (!empty($match['teams']['away']['logo'])) : ?>
+                                        <img src="<?php echo esc_url($match['teams']['away']['logo']); ?>" alt="<?php echo esc_attr($match['teams']['away']['name']); ?>">
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
             </div>
             <?php endforeach; ?>
         </div>
