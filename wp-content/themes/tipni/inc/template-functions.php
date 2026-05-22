@@ -76,7 +76,11 @@ function tipnijinak_prepare_competition_data($competition_id = null) {
     $product_ids = tipnijinak_get_competition_product_ids($competition_id);
     $product_id = !empty($product_ids) ? $product_ids[0] : 0; // zpětná kompatibilita pro betting-tab/results-tab
     $has_access = tipnijinak_user_has_access_to_competition($competition_id);
-    
+
+    $is_view_only = !$has_access && !empty($product_ids);
+    $access_message = tipnijinak_get_access_message($competition_id);
+    $shop_url = tipnijinak_get_shop_url();
+
     // Main competition sums points across all rounds, team competition is per round
     $is_main_competition = get_field('je_hlavni', $competition_id);
     $current_round_id = $current_round ? $current_round['id'] : 0;
@@ -118,7 +122,10 @@ function tipnijinak_prepare_competition_data($competition_id = null) {
         'leaderboard_per_page' => $leaderboard_per_page,
         'leaderboard_offset' => $leaderboard_offset,
         'leaderboard_has_next' => $leaderboard_has_next,
-        'active_tab' => $active_tab
+        'active_tab' => $active_tab,
+        'is_view_only' => $is_view_only,
+        'access_message' => $access_message,
+        'shop_url' => $shop_url
     );
 }
 
@@ -663,6 +670,40 @@ function tipnijinak_get_competition_product_ids($competition_id) {
     }
 
     return array_values(array_unique($ids));
+}
+
+/**
+ * Vrátí text výzvy k zakoupení produktu pro view-only mód.
+ * Pokud má soutěž vyplněné vlastní pole, vrátí ho. Jinak fallback.
+ *
+ * @param int $competition_id ID soutěže
+ * @return string
+ */
+function tipnijinak_get_access_message($competition_id) {
+    $custom = get_field('text_vyzvy_k_zakoupeni', $competition_id);
+    if (is_string($custom) && trim($custom) !== '') {
+        return $custom;
+    }
+    return __('Pro aktivní tipování na zápasy v obou soutěžích stačí zakoupení pouze jednoho libovolného produktu v našem e-shopu.', 'tipnijinak');
+}
+
+/**
+ * Vrátí URL WooCommerce shop stránky pro CTA tlačítka.
+ * Fallback na /obchod/ pokud WooCommerce není aktivní.
+ *
+ * @return string
+ */
+function tipnijinak_get_shop_url() {
+    if (function_exists('wc_get_page_id')) {
+        $shop_page_id = wc_get_page_id('shop');
+        if ($shop_page_id > 0) {
+            $permalink = get_permalink($shop_page_id);
+            if ($permalink) {
+                return $permalink;
+            }
+        }
+    }
+    return home_url('/obchod/');
 }
 
 /**
