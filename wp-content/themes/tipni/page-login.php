@@ -14,11 +14,17 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Cache-Control: post-check=0, pre-check=0', false);
 header('Pragma: no-cache');
 
-// Získat redirect URL z parametru nebo použít home
-$redirect_to = isset($_GET['redirect_to']) ? esc_url_raw($_GET['redirect_to']) : home_url();
+// Získat redirect URL z parametru nebo použít /profil/ (home je login page → smyčka)
+$redirect_to = isset($_GET['redirect_to']) ? esc_url_raw($_GET['redirect_to']) : home_url('/profil/');
 
-// Pokud je uživatel již přihlášený, přesměruj ho
+// Pokud je uživatel již přihlášený, přesměruj ho — ale ne zpět na login/home (smyčka)
 if (is_user_logged_in()) {
+    $login_clean = untrailingslashit(home_url('/prihlasit-se/'));
+    $home_clean = untrailingslashit(home_url());
+    $target_clean = untrailingslashit($redirect_to);
+    if ($target_clean === $login_clean || $target_clean === $home_clean) {
+        $redirect_to = home_url('/profil/');
+    }
     wp_redirect($redirect_to);
     exit;
 }

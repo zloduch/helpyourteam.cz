@@ -1292,9 +1292,16 @@ function tipnijinak_ajax_login() {
         wp_set_current_user($user_signon->ID);
         wp_set_auth_cookie($user_signon->ID, $info['remember']);
         
-        // Určit URL pro přesměrování
-        $redirect_to = isset($_POST['redirect_to']) ? $_POST['redirect_to'] : home_url();
-        
+        // Určit URL pro přesměrování — fallback /profil/ protože home je login page (smyčka)
+        $redirect_to = isset($_POST['redirect_to']) ? esc_url_raw($_POST['redirect_to']) : home_url('/profil/');
+        // Pojistka: pokud redirect ukazuje na login nebo home, použít /profil/
+        $login_clean = untrailingslashit(home_url('/prihlasit-se/'));
+        $home_clean = untrailingslashit(home_url());
+        $target_clean = untrailingslashit($redirect_to);
+        if ($target_clean === $login_clean || $target_clean === $home_clean) {
+            $redirect_to = home_url('/profil/');
+        }
+
         wp_send_json_success(array(
             'success' => true,
             'message' => __('Přihlášení proběhlo úspěšně, přesměrováváme...', 'tipnijinak'),
