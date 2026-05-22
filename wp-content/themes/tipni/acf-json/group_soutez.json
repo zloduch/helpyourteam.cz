@@ -68,6 +68,26 @@
             "ui": 1
         },
         {
+            "key": "field_text_vyzvy_k_zakoupeni",
+            "label": "Text výzvy k zakoupení (view-only mode)",
+            "name": "text_vyzvy_k_zakoupeni",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Zobrazí se uživatelům bez zakoupeného přístupu v záložkách Tipování a Výsledky tipování. Pokud necháte prázdné, použije se výchozí text.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "rows": 3,
+            "new_lines": ""
+        },
+        {
             "key": "field_kola_souteze",
             "label": "Kola soutěže",
             "name": "kola_souteze",
@@ -306,5 +326,5 @@
     "active": true,
     "description": "",
     "show_in_rest": false,
-    "modified": 1778654740
+    "modified": 1779458911
 }
