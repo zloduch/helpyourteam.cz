@@ -16,6 +16,9 @@ $active_tab = $args['active_tab'] ?? '';
 $rounds = $args['rounds'] ?? array();
 $current_round = $args['current_round'] ?? null;
 $body_text = $args['body_text'] ?? '30 bodů';
+$is_view_only = $args['is_view_only'] ?? false;
+$access_message = $args['access_message'] ?? '';
+$shop_url = $args['shop_url'] ?? home_url('/obchod/');
 
 // DEBUG pro administrátory - diagnostika problému s taby - DOČASNĚ VYPNUTO
 if (false && get_current_user_id() === 1 && isset($_GET['debug'])) {
@@ -32,13 +35,14 @@ if (false && get_current_user_id() === 1 && isset($_GET['debug'])) {
 ?>
 
 <!-- TAB 2: Guessing/Tipování -->
-<div class="guessing <?php echo $active_tab === 'guessing' ? 'active' : ''; ?>">
-    <?php if ($product_id && !$has_access) : ?>
-    <div class="competition-locked">
-        <p><?php esc_html_e('Pro přístup k tipování musíte zakoupit přístup.', 'tipnijinak'); ?></p>
-        <a href="<?php echo esc_url(add_query_arg('tab', 'competitions', get_permalink())); ?>" class="btn btn-primary"><?php esc_html_e('Zobrazit detaily', 'tipnijinak'); ?></a>
-    </div>
-    <?php elseif (!empty($rounds)) : ?>
+<div class="guessing <?php echo $active_tab === 'guessing' ? 'active' : ''; ?> <?php echo $is_view_only ? 'competition-view-only' : ''; ?>">
+    <?php if ($is_view_only) : ?>
+        <?php get_template_part('template-parts/competition/access-banner', null, array(
+            'access_message' => $access_message,
+            'shop_url' => $shop_url,
+        )); ?>
+    <?php endif; ?>
+    <?php if (!empty($rounds)) : ?>
     <div class="two-columns">
         <div class="two-columns__column left">
             <!-- Navigace mezi koly -->
@@ -314,7 +318,13 @@ if (false && get_current_user_id() === 1 && isset($_GET['debug'])) {
                             </div>
                             <?php endif; ?>
                         <?php elseif ($current_round['stav_kola'] === 'otevreno' || $current_round['stav_kola'] === 'probihajici') : ?>
-                            <?php if (is_user_logged_in()) : ?>
+                            <?php if ($is_view_only) : ?>
+                            <div class="odds view-only">
+                                <div class="odds-button">1</div>
+                                <div class="odds-button">0</div>
+                                <div class="odds-button">2</div>
+                            </div>
+                            <?php elseif (is_user_logged_in()) : ?>
                             <div class="odds">
                                 <?php 
                                 // Získat kurzy pro tento zápas
@@ -387,7 +397,13 @@ if (false && get_current_user_id() === 1 && isset($_GET['debug'])) {
         </div>
         
         <div class="two-columns__column right recap">
-            <?php if (is_user_logged_in() && $current_round) : 
+            <?php if ($is_view_only) : ?>
+            <div class="view-only-cta">
+                <h3><?php esc_html_e('Získej přístup', 'tipnijinak'); ?></h3>
+                <p><?php esc_html_e('Zakup libovolný produkt v eshopu a začni tipovat.', 'tipnijinak'); ?></p>
+                <a href="<?php echo esc_url($shop_url); ?>" class="btn btn-primary"><?php esc_html_e('Zobrazit produkty', 'tipnijinak'); ?></a>
+            </div>
+            <?php elseif (is_user_logged_in() && $current_round) :
                 // Získat tipy uživatele pro aktuální kolo z Custom Post Type
                 $user_tips = function_exists('tipnijinak_get_user_round_tips_alt') ? 
                     tipnijinak_get_user_round_tips_alt($current_round['id']) : 
