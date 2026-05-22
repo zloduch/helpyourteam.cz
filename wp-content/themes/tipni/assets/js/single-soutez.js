@@ -202,6 +202,12 @@ document.addEventListener('DOMContentLoaded', function() {
         const roundPagination = document.querySelector('.round .pagination');
         if (!roundPagination) return;
 
+        // Skip AJAX interception in view-only mode — let the browser navigate normally
+        // so the page reloads and re-renders the view-only banner/CTA correctly.
+        if (document.body.querySelector('.competition-view-only')) {
+            return;
+        }
+
         // Zachytit kliknutí na navigační tlačítka
         roundPagination.addEventListener('click', function(e) {
             const link = e.target.closest('a');
