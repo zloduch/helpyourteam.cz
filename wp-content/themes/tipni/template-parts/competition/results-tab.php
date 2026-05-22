@@ -76,30 +76,39 @@ $shop_url = $args['shop_url'] ?? home_url('/obchod/');
                     </div>
                 </div>
 
-                <div class="matches">
-                    <?php foreach ($round_data['matches'] as $match) : ?>
-                    <div class="match">
+                <div class="matches league-matches">
+                    <?php foreach ($round_data['matches'] as $match) :
+                        $score_parts = explode(':', $match['score']);
+                        $home_score_display = isset($score_parts[0]) ? trim($score_parts[0]) : '-';
+                        $away_score_display = isset($score_parts[1]) ? trim($score_parts[1]) : '-';
+                    ?>
+                    <div class="match match-locked">
                         <div class="match-time">
                             <span class="match-time__hours"><?php echo esc_html($match['time']); ?></span>
                             <span class="match-time__date"><?php echo esc_html($match['date']); ?></span>
                         </div>
                         <div class="match-info">
-                            <div class="home team">
-                                <div class="team-name" title="<?php echo esc_attr($match['teams']['home']['name']); ?>"><?php echo esc_html($match['teams']['home']['abbreviation']); ?></div>
-                                <div class="logo-holder">
-                                    <?php if (!empty($match['teams']['home']['logo'])) : ?>
-                                        <img src="<?php echo esc_url($match['teams']['home']['logo']); ?>" alt="<?php echo esc_attr($match['teams']['home']['name']); ?>">
-                                    <?php endif; ?>
+                            <div class="match-teams">
+                                <div class="home team">
+                                    <div class="team-name" title="<?php echo esc_attr($match['teams']['home']['name']); ?>"><?php echo esc_html($match['teams']['home']['abbreviation']); ?></div>
+                                    <div class="logo-holder">
+                                        <?php if (!empty($match['teams']['home']['logo'])) : ?>
+                                            <img src="<?php echo esc_url($match['teams']['home']['logo']); ?>" alt="<?php echo esc_attr($match['teams']['home']['name']); ?>">
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                                <div class="away team">
+                                    <div class="team-name" title="<?php echo esc_attr($match['teams']['away']['name']); ?>"><?php echo esc_html($match['teams']['away']['abbreviation']); ?></div>
+                                    <div class="logo-holder">
+                                        <?php if (!empty($match['teams']['away']['logo'])) : ?>
+                                            <img src="<?php echo esc_url($match['teams']['away']['logo']); ?>" alt="<?php echo esc_attr($match['teams']['away']['name']); ?>">
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="match-score"><?php echo esc_html($match['score']); ?></div>
-                            <div class="away team">
-                                <div class="team-name" title="<?php echo esc_attr($match['teams']['away']['name']); ?>"><?php echo esc_html($match['teams']['away']['abbreviation']); ?></div>
-                                <div class="logo-holder">
-                                    <?php if (!empty($match['teams']['away']['logo'])) : ?>
-                                        <img src="<?php echo esc_url($match['teams']['away']['logo']); ?>" alt="<?php echo esc_attr($match['teams']['away']['name']); ?>">
-                                    <?php endif; ?>
-                                </div>
+                            <div class="match-score">
+                                <span class="score-home"><?php echo esc_html($home_score_display); ?></span>
+                                <span class="score-away"><?php echo esc_html($away_score_display); ?></span>
                             </div>
                         </div>
                     </div>
