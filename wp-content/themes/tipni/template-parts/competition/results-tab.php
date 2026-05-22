@@ -17,15 +17,81 @@ $user_points = $args['user_points'] ?? 0;
 $user_tips_count = $args['user_tips_count'] ?? 0;
 $user_ranking = $args['user_ranking'] ?? 0;
 $rounds = $args['rounds'] ?? array();
+$is_view_only = $args['is_view_only'] ?? false;
+$access_message = $args['access_message'] ?? '';
+$shop_url = $args['shop_url'] ?? home_url('/obchod/');
 ?>
 
 <!-- TAB 3: Guessing-Results/Výsledky tipování -->
-<div class="guessing-results <?php echo $active_tab === 'guessing-results' ? 'active' : ''; ?>">
-    <?php if ($product_id && !$has_access) : ?>
-    <div class="competition-locked">
-        <p><?php esc_html_e('Pro přístup k výsledkům musíte zakoupit přístup.', 'tipnijinak'); ?></p>
-        <a href="<?php echo esc_url(add_query_arg('tab', 'competitions', get_permalink())); ?>" class="btn btn-primary"><?php esc_html_e('Zobrazit detaily', 'tipnijinak'); ?></a>
-    </div>
+<div class="guessing-results <?php echo $active_tab === 'guessing-results' ? 'active' : ''; ?> <?php echo $is_view_only ? 'competition-view-only' : ''; ?>">
+    <?php if ($is_view_only) : ?>
+        <?php get_template_part('template-parts/competition/access-banner', null, array(
+            'access_message' => $access_message,
+            'shop_url' => $shop_url,
+        )); ?>
+
+        <?php
+        // Seskládat ukončené zápasy ze všech kol, seřadit sestupně podle data
+        $finished_matches = array();
+        foreach ($rounds as $round) {
+            if (empty($round['matches'])) {
+                continue;
+            }
+            foreach ($round['matches'] as $match) {
+                if (($match['status'] ?? '') !== 'ukonceny') {
+                    continue;
+                }
+                $match['_round_label'] = $round['cislo_kola'] . '. kolo';
+                $parts = explode('.', $match['date']);
+                $sort_key = isset($parts[2], $parts[1], $parts[0])
+                    ? strtotime($parts[2] . '-' . $parts[1] . '-' . $parts[0] . ' ' . $match['time'])
+                    : 0;
+                $match['_sort_key'] = $sort_key;
+                $finished_matches[] = $match;
+            }
+        }
+        usort($finished_matches, function ($a, $b) {
+            return $b['_sort_key'] - $a['_sort_key'];
+        });
+        ?>
+
+        <?php if (!empty($finished_matches)) : ?>
+        <div class="results-public-list">
+            <h3><?php esc_html_e('Výsledky ukončených zápasů', 'tipnijinak'); ?></h3>
+            <?php foreach ($finished_matches as $match) : ?>
+            <div class="match">
+                <div class="match-time">
+                    <span class="match-time__hours"><?php echo esc_html($match['time']); ?></span>
+                    <span class="match-time__date"><?php echo esc_html($match['date']); ?></span>
+                </div>
+                <div class="match-info">
+                    <div class="home team">
+                        <div class="team-name" title="<?php echo esc_attr($match['teams']['home']['name']); ?>"><?php echo esc_html($match['teams']['home']['abbreviation']); ?></div>
+                        <div class="logo-holder">
+                            <?php if (!empty($match['teams']['home']['logo'])) : ?>
+                                <img src="<?php echo esc_url($match['teams']['home']['logo']); ?>" alt="<?php echo esc_attr($match['teams']['home']['name']); ?>">
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <div class="match-score"><?php echo esc_html($match['score']); ?></div>
+                    <div class="away team">
+                        <div class="team-name" title="<?php echo esc_attr($match['teams']['away']['name']); ?>"><?php echo esc_html($match['teams']['away']['abbreviation']); ?></div>
+                        <div class="logo-holder">
+                            <?php if (!empty($match['teams']['away']['logo'])) : ?>
+                                <img src="<?php echo esc_url($match['teams']['away']['logo']); ?>" alt="<?php echo esc_attr($match['teams']['away']['name']); ?>">
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+                <div class="match-round-label"><?php echo esc_html($match['_round_label']); ?></div>
+            </div>
+            <?php endforeach; ?>
+        </div>
+        <?php else : ?>
+        <div class="no-completed-matches">
+            <p><?php esc_html_e('Zatím nejsou ukončené žádné zápasy.', 'tipnijinak'); ?></p>
+        </div>
+        <?php endif; ?>
     <?php elseif (is_user_logged_in()) : ?>
     
     <!-- Celkový souhrn -->
