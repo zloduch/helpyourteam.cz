@@ -9,6 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly.
 }
 
+// Disable response caching — this template renders user-specific content
+// (tips, points, recap, view-only state). Server/proxy cache would otherwise
+// serve the anonymous version to logged-in users → "uživatel je vždy odhlášen".
+nocache_headers();
+
 get_header();
 
 // Prepare all competition data using helper function
