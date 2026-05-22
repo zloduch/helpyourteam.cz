@@ -396,9 +396,9 @@ if (false && get_current_user_id() === 1 && isset($_GET['debug'])) {
             <?php endif; ?>
         </div>
         
-        <?php if (!$is_view_only) : ?>
         <div class="two-columns__column right recap">
-            <?php if (is_user_logged_in() && $current_round) :
+            <?php if ($is_view_only) : ?>
+            <?php elseif (is_user_logged_in() && $current_round) :
                 // Získat tipy uživatele pro aktuální kolo z Custom Post Type
                 $user_tips = function_exists('tipnijinak_get_user_round_tips_alt') ? 
                     tipnijinak_get_user_round_tips_alt($current_round['id']) : 
@@ -491,7 +491,6 @@ if (false && get_current_user_id() === 1 && isset($_GET['debug'])) {
             </div>
             <?php endif; ?>
         </div>
-        <?php endif; ?>
     </div>
     <?php else : ?>
     <div class="no-rounds-message">
