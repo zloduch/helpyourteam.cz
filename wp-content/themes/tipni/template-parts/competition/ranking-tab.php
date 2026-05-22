@@ -162,30 +162,41 @@ $leaderboard_has_next = $args['leaderboard_has_next'] ?? false;
     <?php endif; ?>
 
     <?php
-    // Stránkování — zobrazit i u prázdné stránky, aby se uživatel mohl vrátit zpět
+    // Text pod tabulkou (pravidlo při shodě bodů) + stránkování ve společném rowu
+    $tiebreak_text = get_field('pravidlo_pri_shode_bodu', $competition_id);
     $base_query = array('tab' => 'guessing-ranking');
     if ($current_round && !$is_main_competition) {
         $base_query['kolo'] = $current_round['id'];
     }
     $has_prev = $leaderboard_page > 1;
     $has_next = !empty($leaderboard_has_next);
-    if ($has_prev || $has_next) :
+    $show_pagination = $has_prev || $has_next;
+    $show_tiebreak = is_string($tiebreak_text) && trim($tiebreak_text) !== '';
+    if ($show_pagination || $show_tiebreak) :
         $prev_url = $has_prev ? add_query_arg(array_merge($base_query, array('str' => $leaderboard_page - 1)), get_permalink()) : '';
         $next_url = $has_next ? add_query_arg(array_merge($base_query, array('str' => $leaderboard_page + 1)), get_permalink()) : '';
     ?>
-    <div class="leaderboard-pagination pagination big">
-        <?php if ($has_prev) : ?>
-            <div class="pagination-prev"><a href="<?php echo esc_url($prev_url); ?>"></a></div>
-        <?php else : ?>
-            <div class="pagination-prev disabled"></div>
+    <div class="leaderboard-footer">
+        <?php if ($show_tiebreak) : ?>
+        <p class="leaderboard-tiebreak"><?php echo nl2br(esc_html($tiebreak_text)); ?></p>
         <?php endif; ?>
 
-        <span class="pagination-info"><?php printf(esc_html__('Strana %d', 'tipnijinak'), (int) $leaderboard_page); ?></span>
+        <?php if ($show_pagination) : ?>
+        <div class="leaderboard-pagination pagination big">
+            <?php if ($has_prev) : ?>
+                <div class="pagination-prev"><a href="<?php echo esc_url($prev_url); ?>"></a></div>
+            <?php else : ?>
+                <div class="pagination-prev disabled"></div>
+            <?php endif; ?>
 
-        <?php if ($has_next) : ?>
-            <div class="pagination-next"><a href="<?php echo esc_url($next_url); ?>"></a></div>
-        <?php else : ?>
-            <div class="pagination-next disabled"></div>
+            <span class="pagination-info"><?php printf(esc_html__('Strana %d', 'tipnijinak'), (int) $leaderboard_page); ?></span>
+
+            <?php if ($has_next) : ?>
+                <div class="pagination-next"><a href="<?php echo esc_url($next_url); ?>"></a></div>
+            <?php else : ?>
+                <div class="pagination-next disabled"></div>
+            <?php endif; ?>
+        </div>
         <?php endif; ?>
     </div>
     <?php endif; ?>

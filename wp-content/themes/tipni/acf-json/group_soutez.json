@@ -306,6 +306,26 @@
             "load_terms": 0,
             "return_format": "object",
             "multiple": 1
+        },
+        {
+            "key": "field_pravidlo_pri_shode_bodu",
+            "label": "Pravidlo při shodě bodů (text pod žebříčkem)",
+            "name": "pravidlo_pri_shode_bodu",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Text, který se zobrazí pod žebříčkem (na stejném řádku jako stránkování, vlevo). Typicky pravidlo o tom, co rozhoduje při shodném počtu bodů. Pokud necháte prázdné, nic se nezobrazí.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "rows": 2,
+            "new_lines": ""
         }
     ],
     "location": [
@@ -326,5 +346,5 @@
     "active": true,
     "description": "",
     "show_in_rest": false,
-    "modified": 1779458911
+    "modified": 1779464964
 }
