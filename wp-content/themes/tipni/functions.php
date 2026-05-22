@@ -43,6 +43,37 @@ function tipnijinak_logout_without_confirmation() {
 add_action( 'init', 'tipnijinak_logout_without_confirmation' );
 
 /**
+ * Disable response caching on all frontend HTML responses.
+ *
+ * Reason: server (Apache .htaccess / hosting reverse proxy) adds
+ * "Cache-Control: max-age=3600" to every response. For logged-out
+ * visitors this caches the anonymous version of the page; when the
+ * same visitor logs in and returns, browser/proxy serves the cached
+ * anonymous HTML and the user appears to be "always logged out".
+ *
+ * This hook overrides that upstream header with WordPress' own
+ * nocache_headers() set (no-cache, must-revalidate, max-age=0).
+ * Skipped for admin, AJAX, REST and cron — those manage their own
+ * cache strategies.
+ */
+function tipnijinak_force_nocache_frontend() {
+    if ( is_admin() ) {
+        return;
+    }
+    if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+        return;
+    }
+    if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+        return;
+    }
+    if ( defined( 'DOING_CRON' ) && DOING_CRON ) {
+        return;
+    }
+    nocache_headers();
+}
+add_action( 'send_headers', 'tipnijinak_force_nocache_frontend' );
+
+/**
  * Enqueue scripts and styles.
  */
 function tipnijinak_scripts() {
