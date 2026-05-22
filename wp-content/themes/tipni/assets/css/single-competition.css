@@ -1179,7 +1179,7 @@
 .competition-view-only .odds.view-only[data-tooltip]::before {
     content: '';
     position: absolute;
-    bottom: calc(100% + 4px);
+    bottom: calc(100% + -1px);
     left: 50%;
     transform: translateX(-50%);
     border: 6px solid transparent;
