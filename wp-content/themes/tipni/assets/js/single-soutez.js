@@ -685,28 +685,6 @@ document.addEventListener('DOMContentLoaded', function() {
         toggleBtn.addEventListener('click', toggleRecap);
         overlay.addEventListener('click', toggleRecap);
     })();
-
-    // === View-only mode: scroll to access banner on disabled tip click ===
-    (function initViewOnlyScroll() {
-        const wrappers = document.querySelectorAll('.competition-view-only');
-        if (!wrappers.length) return;
-
-        wrappers.forEach(function (wrapper) {
-            const banner = wrapper.querySelector('#access-banner') || document.getElementById('access-banner');
-            if (!banner) return;
-
-            // Use capture phase to intercept clicks BEFORE existing button handlers fire.
-            // Existing handlers in initOddsButtons() are attached directly to .odds-button
-            // and would toggle `active` class even though we don't save tips in view-only.
-            wrapper.addEventListener('click', function (e) {
-                const target = e.target.closest('.odds-button, .submit-tips');
-                if (!target) return;
-                e.preventDefault();
-                e.stopImmediatePropagation();
-                banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, true);
-        });
-    })();
 });
 
 // Funkce pro inicializaci lightbox pro obrázky cen

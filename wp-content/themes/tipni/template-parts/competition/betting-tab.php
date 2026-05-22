@@ -319,10 +319,10 @@ if (false && get_current_user_id() === 1 && isset($_GET['debug'])) {
                             <?php endif; ?>
                         <?php elseif ($current_round['stav_kola'] === 'otevreno' || $current_round['stav_kola'] === 'probihajici') : ?>
                             <?php if ($is_view_only) : ?>
-                            <div class="odds view-only">
-                                <div class="odds-button">1</div>
-                                <div class="odds-button">0</div>
-                                <div class="odds-button">2</div>
+                            <div class="odds view-only" data-tooltip="<?php echo esc_attr($access_message); ?>">
+                                <div class="odds-button" aria-disabled="true">1</div>
+                                <div class="odds-button" aria-disabled="true">0</div>
+                                <div class="odds-button" aria-disabled="true">2</div>
                             </div>
                             <?php elseif (is_user_logged_in()) : ?>
                             <div class="odds">
